@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "title": "O shape",
+  "rows": [
+    {
+      "label": "01",
+      "size": 88
+    },
+    {
+      "label": "02",
+      "size": 88
+    },
+    {
+      "label": "03",
+      "size": 88
+    }
+  ],
+  "columns": [
+    {
+      "label": "A",
+      "size": 160
+    },
+    {
+      "label": "B",
+      "size": 160
+    },
+    {
+      "label": "C",
+      "size": 160
+    }
+  ],
+  "cells": [
+    {
+      "id": "c-1-1",
+      "spots": [
+        {
+          "row": 1,
+          "col": 1
+        }
+      ],
+      "runs": [
+        {
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "c-0-0",
+      "spots": [
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        }
+      ],
+      "runs": [
+        {
+          "text": "O 型合并",
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "style": {
+        "background": "#eff5ef"
+      }
+    }
+  ],
+  "style": {
+    "fontFamily": "Wanted Sans Std",
+    "fontSize": 20,
+    "color": "#252a27",
+    "align": "center"
+  },
+  "canvas": {
+    "background": "#ffffff",
+    "dividers": true,
+    "tickLength": 8,
+    "lineWidth": 1.5,
+    "lineColor": "#49534b",
+    "headerWidth": 70,
+    "headerHeight": 58
+  }
+}

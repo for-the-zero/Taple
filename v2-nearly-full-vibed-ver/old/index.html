@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taple</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdmirror.com/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans-std/fonts/webfonts/variable/split/WantedSansStdVariable.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC&display=swap">  
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+    <!-- SEO -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="8a96c320-b541-482f-acd4-6fc1b3ec22dc"></script>
+    <meta name="description" content="一个简约风格的表格预览和编辑器">
+</head>
+<body>
+    <div class="controls-bar">
+        <button id="menu-btn" class="material-icons-outlined">menu</button>
+        <!--tools-->
+        <button id="move-btn" class="material-icons-outlined">control_camera</button>
+        <button id="edit-btn" class="material-icons-outlined">edit_note</button>
+        <button id="merge-btn" class="material-icons-outlined">merge</button>
+        <button id="split-btn" class="material-icons-outlined">call_split</button>
+        <button id="add-btn" class="material-icons-outlined">add</button>
+        <button id="del-btn" class="material-icons-outlined">remove</button>
+    </div>
+    <div class="add-bar">
+        <button id="add-down" class="selected-add material-icons-outlined">arrow_circle_down</button>
+        <button id="add-right" class="material-icons-outlined">arrow_circle_right</button>
+    </div>
+    <div class="menu">
+        <h1>Help</h1>
+        <p>
+            toolbar: open this panel ; move canvas ; edit text and resize ; merge cells ; split cells ; add row or column ; del row or column
+            <br>
+            add bar: add row or column up or down or left or right
+            <br>
+            When you are in moving or editing mode, you can right click to copy text
+            <br>
+            Ctrl + Z : undo ; Ctrl + Y : redo
+            <br>
+            GitHub: <a href="https://github.com/for-the-zero/Taple" target="_blank">for-the-zero/Taple</a>
+            <br>
+            Get free apis: <a href="https://github.com/for-the-zero/Free-LLM-Collection" target="_blank">for-the-zero/Free-LLM-Collection</a>
+        </p>
+        <hr>
+        <h1>Action&Settings</h1>
+        <ul class="as-list">
+            <li id="save-img"><span class="material-icons-outlined" style="margin-right: 5px;">save_as</span><span>Save As PNG</span></li>
+            <li id="save-json"><span class="material-icons-outlined" style="margin-right: 5px;">data_object</span><span>Save As JSON</span></li>
+            <li id="load-json"><span class="material-icons-outlined" style="margin-right: 5px;">file_upload</span><span>Load JSON</span></li>
+            <li id="cell-divider" style="user-select: none;"><span class="material-icons-outlined" style="margin-right: 5px;">shape_line</span><span id="scd_text">Cell Divider : ON</span></li>
+            <li id="copypaste-json"><span class="material-icons-outlined" style="margin-right: 5px;">copy_all</span><span>Copy/Paste JSON</span></li>
+            <li id="default-table"><span class="material-icons-outlined" style="margin-right: 5px;">refresh</span><span>Use Default Table</span></li>
+            <li id="open-aipanel" style="user-select: none;"><span class="material-icons-outlined" style="margin-right: 5px;">auto_awesome</span><span id="csd_text">Open AI Panel</span></li>
+        </ul>
+    </div>
+    <div class="editpanel">
+        <h1>Edit<button class="celledit-btn material-icons-outlined">minimize</button></h1>
+        <div class="celledit-ctrlcont">
+            <p>Text of cell:</p>
+            <textarea class="celledit-text-input" width="70%" rows="1"></textarea>
+        </div>
+        <div class="celledit-ctrlcont">
+            <p>Width of cell: <span>100</span></p>
+            <input type="range" class="celledit-size-input-x" min="40" max="800" value="100">
+        </div class="celledit-ctrlcont">
+        <div class="celledit-ctrlcont">
+            <p>Height of cell: <span>100</span></p>
+            <input type="range" class="celledit-size-input-y" min="40" max="800" value="100">
+        </div>
+    </div>
+    <div class="aipanel">
+        <h1>Taple's AI</h1>
+        <p>Each request thousands of tokens in system prompts.</p>
+        <div class="ai-settings">
+            <div class="ai-api-url">
+                <p>API URL:</p>
+                <input type="text" placeholder="OpenAI type API ('/chat/completions' will be added automatically)">
+            </div>
+            <div class="ai-api-key">
+                <p>API Key:</p>
+                <input type="password" placeholder="Your OpenAI API key">
+            </div>
+            <div class="ai-api-model">
+                <p>Model:</p>
+                <input type="text" placeholder="Model name">
+            </div>
+            <div class="ai-pmt-lang">
+                <p>Prompt Language:</p>
+                <input type="radio" value="en" id="ai-pmt-t-en" name="ai-lang" checked><lable for="ai-pmt-t-en">English</lable>
+                <input type="radio" value="ch" id="ai-pmt-t-ch" name="ai-lang"><lable for="ai-pmt-t-ch">Chinese</lable>
+            </div>
+            <div class="ai-pmt-type">
+                <p>Type of Prompt:</p>
+                <select>
+                    <!-- <option value="normal" title="Normal">Normal (To completely re-generate the table)</option>
+                    <option value="thinking" title="Thinking">Thinking (Same as normal, but for non-thinking models only)</option>
+                    <option value="editing" title="Editing">Editing (Generate JS to edit the table (dangerous) )</option> -->
+                    <option value="normal" title="To completely re-generate the table">Normal</option>
+                    <option value="thinking" title="Same as normal, but for non-thinking models only">Thinking</option>
+                    <option value="edit" title="Generate JS to edit the table (dangerous) ">Editing</option>
+                </select>
+            </div>
+            <div class="ai-pmt-include">
+                <p>Include Current Table:</p>
+                <input type="checkbox" checked>
+            </div>
+            <div class="ai-pmt-stream">
+                <p>Stream Output:</p>
+                <input type="checkbox" checked>
+            </div>
+            <div class="ai-order">
+                <p>Your order:</p>
+                <textarea type="text" placeholder="Tell AI what should it do"></textarea>
+            </div>
+        </div>
+        <div class="ai-btns">
+            <button class="ai-btn-close material-icons-outlined">close</button>
+            <span class="material-icons-outlined">subdirectory_arrow_right</span>
+            <button class="ai-btn-generate material-icons-outlined">play_arrow</button>
+            <span class="material-icons-outlined">arrow_forward</span>
+            <button class="ai-btn-apply material-icons-outlined">check</button>
+        </div>
+        <div class="ai-result">Here's AI's response.<br>Click the 2nd button to request API, click the 3rd button to apply the response</div>
+    </div>
+    <div class="floating-merge-tip"><span></span></div>
+    <div class="floating-zoom">
+        <button class="material-icons-outlined zoom-in">zoom_in</button>
+        <button class="material-icons-outlined zoom-reset">zoom_out_map</button>
+        <button class="zoom-value">100</button>
+        <button class="material-icons-outlined zoom-out">zoom_out</button>
+    </div>
+    <canvas id="canvas"></canvas>
+
+
+    <script src="https://cdn.jsdmirror.com/npm/jquery"></script>
+    <script src="renderer.js"></script>
+    <script src="ui.js"></script>
+    <script src="ai.js"></script>
+</body>
+</html>

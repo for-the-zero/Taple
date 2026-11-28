@@ -2,11 +2,24 @@
 @import "tw-animate-css";
 
 @font-face{
-    font-family: 'Wanted Sans Std', 'Noto Sans SC';
-    src: url('../assets/WantedSansStd-Regular.otf');
+    font-family: 'Wanted Sans Std';
+    src: url('../assets/WantedSansStd-Regular.otf') format('opentype');
+    font-display: swap;
+}
+@font-face{
+    font-family: 'Noto Sans SC';
+    src: local('Noto Sans SC'), local('NotoSansSC-Regular'), local('Microsoft YaHei');
+    font-display: swap;
+}
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 body{
-  font-family: 'Wanted Sans Std','Noto Sans SC';
+  font-family: 'Wanted Sans Std','Noto Sans SC',system-ui,sans-serif;
 }
 
 @utility scrollbar-hide {
