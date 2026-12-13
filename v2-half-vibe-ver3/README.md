@@ -13,8 +13,6 @@ bun test       # 核心逻辑测试（tests/core.test.ts）
 bunx tsc --noEmit
 ```
 
-旧版页面在 `/old/index.html`（模板自带，菜单「转至旧版」）。
-
 ## 功能
 
 - **多边形合并**：正文单元格可沿任意四连通形状合并（L、T、O 形等，可带孔）。

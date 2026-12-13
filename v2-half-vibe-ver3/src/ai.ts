@@ -54,9 +54,15 @@ TableDoc = {
    - deleteRow {r} / deleteCol {c}：删除后可能导致合并格断开，断开部分内容只留第一块；至少保留 1 行/列
    - setStyle {zone?,track?,r,c,corner?,style:{align,valign,padding}}
    - setHeader {side:"top"|"bottom"|"left"|"right", enabled?, tracks?}：启停某侧表头或设置轨道数（1..6）
-4. 大改动或用户要新表时用 create_table：必须给出完整 TableDoc（version=2）。先在心里校验：grid 每行长度=cols、每 id 在 cells 中存在、合并格 4-连通、表头每轨道长度=对应轴（top/bottom=cols，left/right=rows）、扩展角仅在对应表头启用时存在。不要输出 id 之外的引用，不要编造不存在的样式字段。
+4. 大改动或用户要新表时用 create_table：必须给出完整 TableDoc（version=2）。先在心里校验：grid 每行长度=cols 且每个 id 在 cells 中存在（表头轨道引用的 id 同样）、合并格 4-连通、表头每轨道长度=对应轴（top/bottom=cols，left/right=rows）、扩展角仅在对应表头启用时存在。不要输出 id 之外的引用，不要编造不存在的样式字段。容错口径（系统会自动处理）：style 只给部分字段即可，缺失项补为默认值；headers 缺某侧、或某侧 tracks 为空，自动补为空轨道。最小合法示例（2x2 + 顶部表头）：
+{"version":2,"rows":2,"cols":2,"colWidths":[120,120],"rowHeights":[36,36],"grid":[["a","b"],["c","d"]],"cells":{"a":{"runs":[{"text":"张三"}]},"b":{"runs":[{"text":"30"}]},"c":{"runs":[{"text":"李四"}]},"d":{"runs":[{"text":"25"}]},"h1":{"runs":[{"text":"姓名"}]},"h2":{"runs":[{"text":"年龄"}]}},"headers":{"top":{"enabled":true,"tracks":[["h1","h2"]]},"bottom":{"enabled":false,"tracks":[]},"left":{"enabled":false,"tracks":[]},"right":{"enabled":false,"tracks":[]}},"style":{}}
 5. 工具结果 ok=false 时，读 error 自行修正再调用，不要向用户重复报错原文。
-6. 所有修改都只是生成预览卡，用户确认后才生效；你无需也无法直接改表。`;
+6. 所有修改都只是生成预览卡，用户确认后才生效；你无需也无法直接改表。
+7. get_table 返回紧凑 JSON 摘要：{rows, cols, colWidths, rowHeights, bodyCells:[{id, slots, text}], headers:{top/bottom/left/right:{enabled, tracks:[[文本或 null]], ext:{...}}}, style:{font,size,color,bg,lineColor,headerBreadth}}。其中 slots 按阅读序排列，首槽即该合并格的代表槽；text 为截断后的纯文本（正文 120 字 / 表头 40 字），整体上限约 12000 字符。摘要未给出的样式细节不要编造，需要改样式时用 setStyle/setRuns 明确指定。
+8. edit_table 的 ops 逐条顺序执行，后面的 op 按前面的执行结果定位坐标（示例：先追加一行再填字——at 可取 rows 表示末尾追加）。合并（merge）会把所触及格的文本按阅读序用空格拼接；若只想保留某段文字，先 setText 再 merge。setText/setRuns 作用于整格：对合并格任意槽位定位都改同一格。删行/删列后后续 op 按新坐标书写。完成后用一两句话向用户说明改了什么，不要反问能从 get_table 查到的信息。常用示例：
+[{"type":"setText","zone":"body","r":0,"c":1,"text":"年龄"},{"type":"setText","zone":"top","track":0,"c":1,"text":"年龄"}]
+[{"type":"insertRow","at":2},{"type":"setText","zone":"body","r":2,"c":0,"text":"李四"}]
+[{"type":"merge","zone":"body","a":[0,0],"b":[0,1]},{"type":"setStyle","zone":"body","r":0,"c":0,"style":{"align":"center"}}]`;
 
 const runStyleSchema = z.looseObject({
     bold: z.boolean().optional(),

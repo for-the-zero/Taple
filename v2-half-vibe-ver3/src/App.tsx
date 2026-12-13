@@ -195,8 +195,8 @@ export function App() {
     const fontsLoaded = useRef(false);
     const loadFonts = () => {
         if (fontsLoaded.current) return;
-        const anyNav = navigator as unknown as { queryLocalFonts?: () => Promise<{ family: string }[]> };
-        anyNav.queryLocalFonts?.().then(fs => {
+        const anyWin = window as unknown as { queryLocalFonts?: () => Promise<{ family: string }[]> };
+        anyWin.queryLocalFonts?.().then(fs => {
             const uniq = [...new Set(fs.map(f => f.family))].sort();
             setFonts([...new Set(['Wanted Sans Std', 'Noto Sans SC', ...uniq])].slice(0, 300));
             fontsLoaded.current = true;
@@ -801,6 +801,10 @@ export function App() {
     }
 
     function saveImage() {
+        if (svgMode) {
+            download('taple2.svg', new Blob([renderSvgString(computeLayout(doc))], { type: 'image/svg+xml' }));
+            return;
+        }
         const cv = core.drawStatic(undefined, 2);
         cv.toBlob(b => { if (b) download('taple2.png', b); }, 'image/png');
     }
@@ -826,8 +830,13 @@ export function App() {
 
     function onFileOpen(file: File) {
         file.text().then(t => {
-            setPasteText(t);
-            setPasteOpen(true);
+            try {
+                const res = validateImportDoc(JSON.parse(t) as unknown);
+                if (!res.doc) { setErrorMsg(res.errors.join('；')); return; }
+                core.setDoc(res.doc, 'open-file');
+            } catch (e) {
+                setErrorMsg(L('JSON 解析失败：', 'JSON parse failed: ') + (e instanceof Error ? e.message : String(e)));
+            }
         }).catch(() => setErrorMsg(L('读取文件失败', 'Failed to read file')));
     }
 
@@ -1069,7 +1078,7 @@ export function App() {
                                 <DropdownMenuItem onSelect={() => { const j = JSON.stringify(doc, null, 2); navigator.clipboard?.writeText(j).catch(() => { setPasteText(j); setPasteOpen(true); }); }}>{L('复制JSON', 'Copy JSON')}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => void openPaste(true)}>{L('粘贴JSON', 'Paste JSON')}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => setLang(lang === 'zh' ? 'en' : 'zh')}>{lang === 'zh' ? 'Switch to English' : '切换到中文'}</DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => window.open('./old/index.html', '_blank')}>{L('转至旧版', 'Open old version')}</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => window.open(window.location.origin + '/proj/taple/index.html', '_blank')}>{L('转至旧版', 'Open old version')}</DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => setAboutOpen(true)}>{L('关于', 'About')}</DropdownMenuItem>
                             </DropdownMenuGroup>
                         </DropdownMenuContent>
@@ -1218,6 +1227,7 @@ export function App() {
                         <SelectContent>
                             <SelectGroup>
                                 <SelectItem value="__default__">{L('默认（Wanted Sans Std）', 'Default (Wanted Sans Std)')}</SelectItem>
+                                {cs.fontFamily && !fonts.includes(cs.fontFamily) && <SelectItem value={cs.fontFamily}>{cs.fontFamily}</SelectItem>}
                                 {fonts.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
                             </SelectGroup>
                         </SelectContent>
@@ -1445,10 +1455,10 @@ export function App() {
                 onChange={e => { const f = e.target.files?.[0]; if (f) onFileOpen(f); e.target.value = ''; }} />
 
             <Dialog open={pasteOpen} onOpenChange={setPasteOpen}>
-                <DialogContent>
+                <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader><DialogTitle>{L('粘贴JSON', 'Paste JSON')}</DialogTitle></DialogHeader>
-                    <Textarea value={pasteText} onChange={e => setPasteText(e.target.value)} rows={10}
-                        placeholder={L('粘贴 Taple2 文档 JSON，或用菜单「打开」选择文件…', 'Paste a Taple2 document JSON, or use Open…')} />
+                    <Textarea value={pasteText} onChange={e => setPasteText(e.target.value)} rows={10} className="max-h-[50vh]"
+                        placeholder={L('粘贴 Taple2 文档 JSON…', 'Paste a Taple2 document JSON…')} />
                     {pasteParsed.error && <p className="text-sm text-destructive">{pasteParsed.error}</p>}
                     <DialogFooter>
                         <Button disabled={!pasteParsed.doc} onClick={() => { if (pasteParsed.doc) { core.setDoc(pasteParsed.doc, 'paste-json'); setPasteOpen(false); } }}>{L('应用', 'Apply')}</Button>
@@ -1467,12 +1477,12 @@ export function App() {
                             <Tooltip><TooltipTrigger asChild>
                                 <Button variant="outline" size="icon" onClick={() => { window.open('https://github.com/for-the-zero/Taple'); }}><CodeXml />
                                 </Button></TooltipTrigger>
-                                <TooltipContent side="bottom">{L('查看', 'View')}</TooltipContent>
+                                <TooltipContent side="bottom">{L('GitHub', 'GitHub')}</TooltipContent>
                             </Tooltip>
                             <Tooltip><TooltipTrigger asChild>
                                 <Button variant="outline" size="icon" onClick={() => { window.open('https://ftz.is-a.dev'); }}><House />
                             </Button></TooltipTrigger>
-                                <TooltipContent side="bottom">{L('查看', 'View')}</TooltipContent>
+                                <TooltipContent side="bottom">{L('作者的个人主页', "Author's homepage")}</TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
                     </div>
